@@ -136,8 +136,8 @@ def run_ls_inference(model: Any, features: MLFeaturesLS) -> float:
     
     # Tratamento Categórico Crítico
     df['ddd'] = df['ddd'].astype('category')
-    df['Regiao'] = pd.Categorical(df['Regiao'], categories=CAT_REGIAO)
-    df['ultima_disconnection_reason'] = pd.Categorical(df['ultima_disconnection_reason'], categories=CAT_DISCONNECT)
+    df['Regiao'] = df['Regiao'].astype('category')
+    df['ultima_disconnection_reason'] = df['ultima_disconnection_reason'].astype('category')
     
     prob = model.predict_proba(df)[0][1]
     return float(prob)
