@@ -135,7 +135,7 @@ def run_ls_inference(model: Any, features: MLFeaturesLS) -> float:
     df = pd.DataFrame([data])[feature_order]
     
     # Tratamento Categórico Crítico
-    df['ddd'] = pd.Categorical(df['ddd'], categories=CAT_DDD[:63])
+    df['ddd'] = df['ddd'].astype('category')
     df['Regiao'] = pd.Categorical(df['Regiao'], categories=CAT_REGIAO)
     df['ultima_disconnection_reason'] = pd.Categorical(df['ultima_disconnection_reason'], categories=CAT_DISCONNECT)
     
@@ -168,7 +168,7 @@ def run_tp_simulation(model: Any, base_features: MLFeaturesTP) -> Dict[str, Any]
         df = pd.DataFrame([sim_data])
         
         # Tratamento Categórico
-        df['ddd'] = pd.Categorical(df['ddd'], categories=CAT_DDD[:63])
+        df['ddd'] = df['ddd'].astype('category')
         df['dia_semana'] = pd.Categorical(df['dia_semana'].astype(int), categories=CAT_DIA_SEMANA)
         
         prob = model.predict_proba(df)[0][1]
