@@ -33,9 +33,23 @@ async def get_redis():
 
 # --- ENDPOINTS ---
 
+from fastapi.responses import JSONResponse
+
 @app.get("/health")
+@app.get("/health/live")
 async def health_check():
-    return {"status": "ok", "timestamp": datetime.now(ZoneInfo("UTC")).isoformat()}
+    return {"status": "ok", "service": "call_predict", "timestamp": datetime.now(ZoneInfo("UTC")).isoformat()}
+
+@app.get("/health/ready")
+async def health_ready(redis=Depends(get_redis)):
+    try:
+        await redis.ping()
+        hb = await redis.get("worker:heartbeat:call_predict")
+        if not hb:
+            return JSONResponse(status_code=503, content={"status": "not_ready", "service": "call_predict", "reason": "worker_heartbeat_missing"})
+        return {"status": "ready", "service": "call_predict", "worker_heartbeat": hb.decode() if isinstance(hb, bytes) else hb}
+    except Exception as e:
+        return JSONResponse(status_code=503, content={"status": "not_ready", "service": "call_predict", "error": str(e)})
 
 @app.post("/webhook/predict", status_code=status.HTTP_202_ACCEPTED)
 async def webhook_predict(

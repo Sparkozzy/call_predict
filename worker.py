@@ -57,8 +57,15 @@ async def process_call_predict_task(ctx, data: dict, execution_id: str):
     payload = PredictWebhookInput(**data)
     await process_call_predict(ctx, payload, execution_id)
 
+from arq import cron
+from datetime import datetime, timezone
+
+async def worker_heartbeat(ctx):
+    await ctx["redis"].setex("worker:heartbeat:call_predict", 90, datetime.now(timezone.utc).isoformat())
+
 class WorkerSettings:
     functions = [process_call_predict_task]
+    cron_jobs = [cron(worker_heartbeat, second={0, 30})]
     on_startup = startup
     on_shutdown = shutdown
     
