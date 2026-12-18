@@ -226,6 +226,8 @@ async def send_to_mindflow(execution_id: str, input_data: PredictWebhookInput, q
         "segmento": input_data.segmento,
         "quando_ligar": quando_ligar
     }
+    if input_data.client_id:
+        payload["client_id"] = str(input_data.client_id)
     
     step_send = await create_step(execution_id, "call_predict_send", {"target_url": os.getenv("MINDFLOW_WEBHOOK_URL"), "payload": payload})
     
@@ -237,6 +239,10 @@ async def send_to_mindflow(execution_id: str, input_data: PredictWebhookInput, q
                 headers={"X-API-Key": os.getenv("WEBHOOK_API_KEY"), "Content-Type": "application/json"},
                 timeout=30.0
             )
+            if response.status_code == 403:
+                await finish_step(step_send, "SUCCESS", {"status_code": 403, "aborted_reason": "quota_exceeded", "response": response.text})
+                await finalize_workflow(execution_id, "SUCCESS", {"decisao": "ABORTADO_QUOTA", "quando_ligar": quando_ligar})
+                return
             response.raise_for_status()
             await finish_step(step_send, "SUCCESS", {"status_code": response.status_code, "response": response.text})
             await finalize_workflow(execution_id, "SUCCESS", {"decisao": "LIGAR", "quando_ligar": quando_ligar})

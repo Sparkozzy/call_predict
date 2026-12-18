@@ -11,6 +11,7 @@ class PredictWebhookInput(BaseModel):
     contexto: Optional[str] = Field(None, description="Contexto adicional do lead")
     empresa: Optional[str] = Field(None, description="Nome da empresa do lead")
     segmento: Optional[str] = Field(None, description="Segmento de negócio do lead")
+    client_id: Optional[str] = Field(None, description="ID do cliente (tenant) no Supabase Master")
 
 class PreCallOutput(BaseModel):
     """Payload de saída para o workflow pre_call_processing."""
